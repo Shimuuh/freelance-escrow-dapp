@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Freelance Escrow</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #f4f4f4; padding: 20px; }
+    input, button, textarea { margin: 5px; padding: 8px; width: 100%; }
+    .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+<h2>🧑‍💻 Decentralized Freelance Escrow</h2>
+
+<div class="card">
+  <button onclick="connectWallet()">Connect Wallet</button>
+  <p id="wallet">Not connected</p>
+</div>
+
+<div class="card">
+  <h3>Post Job</h3>
+  <input id="title" placeholder="Job Title">
+  <textarea id="description" placeholder="Job Description"></textarea>
+  <input id="amount" placeholder="Payment in ETH">
+  <button onclick="postJob()">Post Job</button>
+</div>
+
+<div class="card">
+  <h3>Accept Job</h3>
+  <input id="acceptId" placeholder="Job ID">
+  <button onclick="acceptJob()">Accept</button>
+</div>
+
+<div class="card">
+  <h3>Mark as Completed</h3>
+  <input id="completeId" placeholder="Job ID">
+  <button onclick="markCompleted()">Mark Completed</button>
+</div>
+
+<div class="card">
+  <h3>Approve Completion</h3>
+  <input id="approveId" placeholder="Job ID">
+  <button onclick="approveCompletion()">Approve</button>
+</div>
+
+<script>
+  let provider, signer, contract;
+
+  const contractAddress = "PASTE_YOUR_DEPLOYED_ADDRESS_HERE";
+  const abi = [
+    "function postJob(string title, string description) external payable",
+    "function acceptJob(uint jobId) external",
+    "function markCompleted(uint jobId) external",
+    "function approveCompletion(uint jobId) external",
+  ];
+
+  async function connectWallet() {
+    provider = new ethers.providers.Web3Provider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+    signer = provider.getSigner();
+    const address = await signer.getAddress();
+    contract = new ethers.Contract(contractAddress, abi, signer);
+    document.getElementById("wallet").innerText = "Connected: " + address;
+  }
+
+  async function postJob() {
+    const title = document.getElementById("title").value;
+    const desc = document.getElementById("description").value;
+    const eth = document.getElementById("amount").value;
+    const tx = await contract.postJob(title, desc, { value: ethers.utils.parseEther(eth) });
+    await tx.wait();
+    alert("Job posted!");
+  }
+
+  async function acceptJob() {
+    const id = document.getElementById("acceptId").value;
+    const tx = await contract.acceptJob(id);
+    await tx.wait();
+    alert("Job accepted!");
+  }
+
+  async function markCompleted() {
+    const id = document.getElementById("completeId").value;
+    const tx = await contract.markCompleted(id);
+    await tx.wait();
+    alert("Marked completed!");
+  }
+
+  async function approveCompletion() {
+    const id = document.getElementById("approveId").value;
+    const tx = await contract.approveCompletion(id);
+    await tx.wait();
+    alert("Job approved & payment released!");
+  }
+</script>
+
+</body>
+</html>
